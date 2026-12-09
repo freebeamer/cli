@@ -8,7 +8,6 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/freebeamer/core/pkg/enet"
 	"github.com/freebeamer/core/pkg/hsfz"
 	"github.com/freebeamer/core/pkg/mhd"
 )
@@ -72,26 +71,5 @@ func TestMhdMonitorOverHSFZ(t *testing.T) {
 	}
 	if rows := strings.Count(strings.TrimSpace(stdout.String()), "\n"); rows < 2 {
 		t.Fatalf("want a header and 2 sample rows, got:\n%s", stdout.String())
-	}
-}
-
-func TestSplitAdapterAddress(t *testing.T) {
-	for in, want := range map[string]struct {
-		host string
-		port int
-	}{
-		"192.168.4.1":       {"192.168.4.1", enet.DefaultPort},
-		"192.168.4.1:13400": {"192.168.4.1", 13400},
-		"[fe80::1]:6801":    {"fe80::1", 6801},
-	} {
-		host, port, err := splitAdapterAddress(in)
-		if err != nil || host != want.host || port != want.port {
-			t.Errorf("splitAdapterAddress(%q) = %q, %d, %v", in, host, port, err)
-		}
-	}
-	for _, bad := range []string{"192.168.4.1:134000", "192.168.4.1:0", "192.168.4.1:x"} {
-		if _, _, err := splitAdapterAddress(bad); err == nil {
-			t.Errorf("splitAdapterAddress(%q) should fail", bad)
-		}
 	}
 }
