@@ -200,3 +200,14 @@ func TestMhdMonitorCaptureAndTarget(t *testing.T) {
 		})
 	}
 }
+
+func TestMhdMonitorHelpDoesNotPrintAPIKey(t *testing.T) {
+	t.Setenv("FREEBEAMER_RELAY_API_KEY", "secret-relay-key")
+	var stdout bytes.Buffer
+	if err := run([]string{"mhd", "monitor", "--help"}, &stdout, &stdout); err != nil {
+		t.Fatal(err)
+	}
+	if strings.Contains(stdout.String(), "secret-relay-key") {
+		t.Fatalf("help leaked the API key:\n%s", stdout.String())
+	}
+}

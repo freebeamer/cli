@@ -26,6 +26,24 @@ go build -o bin/freebeamer ./cmd/freebeamer
 ./bin/freebeamer --help
 ```
 
+### Layout
+
+Dependencies point inwards: commands know only interfaces, and only the
+composition root knows the concrete types.
+
+| Path | Holds |
+| --- | --- |
+| `cmd/freebeamer` | `main`: builds the container and runs the root command |
+| `internal/commands` | [cobra](https://github.com/spf13/cobra) commands, one file per command group: flags, arguments, call a service, hand the result to a presenter |
+| `internal/models` | request and result structs, with their own validation |
+| `internal/interfaces` | service, presenter and port (adapter connection) interfaces |
+| `internal/implementations` | the services on top of `freebeamer/core`, the text presenters and the ENET connector |
+| `internal/app` | composition root: wires implementations to interfaces |
+
+To add a command: put its request/result structs in `models`, its use case in
+`interfaces` and `implementations`, its output in a presenter, register it in
+`app`, and add the cobra command in `commands`.
+
 ## Related projects
 
 - [Core](https://github.com/freebeamer/core) — Go libraries for ECU calibration formats, binary editing, checksums, vehicle profiles, and telemetry contracts.
